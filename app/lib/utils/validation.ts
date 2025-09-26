@@ -3,7 +3,7 @@ import { z } from 'zod';
 // Schémas de validation pour les documents
 export const documentUploadSchema = z.object({
   surveyId: z.string().uuid('Invalid survey ID'),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 export const documentInfoSchema = z.object({
@@ -12,7 +12,7 @@ export const documentInfoSchema = z.object({
   filePath: z.string().min(1),
   fileType: z.string().min(1),
   fileSize: z.number().positive(),
-  metadata: z.record(z.any()),
+  metadata: z.record(z.string(), z.any()),
   createdAt: z.string().datetime(),
 });
 
@@ -64,7 +64,7 @@ export const chatMessageSchema = z.object({
   role: z.enum(['user', 'assistant']),
   content: z.string().min(1),
   timestamp: z.string().datetime(),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 export const chatSessionSchema = z.object({
@@ -82,7 +82,7 @@ export const notificationSchema = z.object({
   type: z.enum(['email', 'push', 'in_app']),
   title: z.string().min(1),
   message: z.string().min(1),
-  data: z.record(z.any()).optional(),
+  data: z.record(z.string(), z.any()).optional(),
   read: z.boolean(),
   createdAt: z.string().datetime(),
 });
@@ -100,7 +100,7 @@ export function validateData<T>(schema: z.ZodSchema<T>, data: unknown): T {
     return schema.parse(data);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      throw new Error(`Validation error: ${error.errors.map(e => e.message).join(', ')}`);
+      throw new Error(`Validation error: ${error.issues.map(e => e.message).join(', ')}`);
     }
     throw error;
   }

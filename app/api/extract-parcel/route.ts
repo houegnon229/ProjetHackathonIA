@@ -38,8 +38,8 @@ function toBase64Url(input: string): string {
     .replace(/\//g, "_");
 }
 
-export async function POST(req: NextRequest) {
-  return new Promise((resolve) => {
+export function POST(req: NextRequest): Promise<Response> {
+  return new Promise<Response>((resolve) => {
     const bb = busboy({
       headers: Object.fromEntries(req.headers.entries()),
       limits: { files: 1, fileSize: 25 * 1024 * 1024 },
@@ -59,9 +59,7 @@ export async function POST(req: NextRequest) {
 
     bb.on("finish", async () => {
       if (!fileBuffer || !fileName)
-        return resolve(
-          NextResponse.json({ error: "Aucun fichier reçu" }, { status: 400 })
-        );
+        return resolve(NextResponse.json({ error: "Aucun fichier reçu" }, { status: 400 }));
 
       const detected = detectMimeType(fileBuffer);
       const allowed = ["image/jpeg", "image/png", "image/tiff"];
@@ -78,22 +76,18 @@ export async function POST(req: NextRequest) {
         const ocrText = await ocrImage(fileBuffer);
 
         if (!ocrText || ocrText.trim().length === 0) {
-          return resolve(
-            NextResponse.json(
-              { error: "Aucun texte détecté dans l'image." },
-              { status: 400 }
-            )
-          );
+          return resolve(NextResponse.json(
+            { error: "Aucun texte détecté dans l'image." },
+            { status: 400 }
+          ));
         }
 
         const corners = extractCorners(ocrText);
         if (!corners || corners.length < 3) {
-          return resolve(
-            NextResponse.json(
-              { error: "Pas assez de coins détectés", corners },
-              { status: 400 }
-            )
-          );
+          return resolve(NextResponse.json(
+            { error: "Pas assez de coins détectés", corners },
+            { status: 400 }
+          ));
         }
 
         const geojson = toGeoJSON(corners);
@@ -132,12 +126,10 @@ export async function POST(req: NextRequest) {
     });
 
     bb.on("error", (err: unknown) => {
-      resolve(
-        NextResponse.json(
-          { error: (err as any)?.message || "Erreur inconnue" },
-          { status: 400 }
-        )
-      );
+      resolve(NextResponse.json(
+        { error: (err as any)?.message || "Erreur inconnue" },
+        { status: 400 }
+      ));
     });
 
     req.blob()
