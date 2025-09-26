@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import proj4 from "proj4";
 
@@ -29,7 +29,7 @@ function base64UrlToString(b64url: string): string {
   }
 }
 
-export default function WebmapPage() {
+function WebmapInner() {
   const searchParams = useSearchParams();
 
   // Prépare les polygones à partir du handoff si présent
@@ -78,5 +78,13 @@ export default function WebmapPage() {
     <div>
       <Map polygons={polygons} />
     </div>
+  );
+}
+
+export default function WebmapPage() {
+  return (
+    <Suspense fallback={<div>Loading map…</div>}>
+      <WebmapInner />
+    </Suspense>
   );
 }
